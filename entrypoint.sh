@@ -5,12 +5,12 @@ INPUT_DOCKERFILE=${INPUT_DOCKERFILE:-Dockerfile}
 INPUT_TAG=${INPUT_TAG:-${GITHUB_SHA::8}}
 INPUT_BRANCH=${INPUT_BRANCH:-master}
 IMAGE_PART=""
-BUILD_ARGS_ARRAY=()
+BUILD_ARGS=""
 if [ -n "$INPUT_BUILD_ARGS" ]; then
         BUILD_ARGS=`echo -n "$INPUT_BUILD_ARGS" |jq -j '.[] | keys[] as $k | values[] as $v |  "--build-arg \($k)=\"\($v)\" "'`
-        while IFS= read -r -d '' t; do BUILD_ARGS_ARRAY+=("$t"); done \
-          < <(printf '%s' "$BUILD_ARGS" | xargs printf '%s\0')
 fi
+# shellcheck disable=SC2206
+BUILD_ARGS_ARRAY=($BUILD_ARGS)   # same split as upstream's unquoted ${BUILD_ARGS}
 
 if [ "$INPUT_IMAGE" != "" ]; then
         IMAGE_PART="/${INPUT_IMAGE}"
